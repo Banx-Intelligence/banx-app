@@ -1,0 +1,22 @@
+name: Import Bundesliga rosters
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 5 * * *'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyarrow
+      - run: python scripts/import_rosters.py
+      - run: |
+          git config user.name "BANX Data Bot"
+          git config user.email "banx-bot@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || (git commit -m "Refresh Bundesliga rosters" && git push)
